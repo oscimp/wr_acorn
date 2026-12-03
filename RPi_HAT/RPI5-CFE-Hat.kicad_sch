@@ -5693,6 +5693,16 @@
 		)
 		(uuid "ccc55fdf-1f19-425b-94a8-e5e856a969c2")
 	)
+	(text "Based on acorn-baseboard-mini-2022-06-06.pdf"
+		(exclude_from_sim no)
+		(at 186.182 41.91 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "ef325c02-3f74-487f-a3a0-a7a4473312b2")
+	)
 	(text "RPI HAT"
 		(exclude_from_sim no)
 		(at 242.824 47.498 0)

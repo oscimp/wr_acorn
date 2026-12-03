@@ -99,6 +99,15 @@ raspberrypi:~/litex_m2sdr/litex_m2sdr/software/user $ ./m2sdr_record /tmp/out.bi
 
 ## Connecting to the White Rabbit terminal:
 
+A new configuration was added in ``litex_m2sdr`` so the gateware is synthesized with
+```
+LITEX_WR_NIC_DIR=$HOME/litex_wr_nic/ ./litex_m2sdr.py --variant rpi5hat --with-pcie --with-white-rabbit --build
+```
+resulting in ``build/litex_m2sdr_rpi5hat_pcie_x1_white_rabbit/gateware/litex_m2sdr_rpi5hat_pcie_x1_white_rabbit.bin`` transfered with
+```
+openFPGALoader -c ft4232 --fpga-part xc7a200tsbg484 --freq 20e6 -f litex_m2sdr_rpi5hat_pcie_x1_white_rabbit.bin
+```
+
 On ``screen``1:
 ```
 raspberrypi:~/litex_m2sdr/litex_m2sdr/software/kernel $ bar=`lspci | grep Xil | cut -d\  -f1`
@@ -107,7 +116,7 @@ raspberrypi:~/litex_m2sdr/litex_m2sdr/software/kernel $ litex_server --pcie --pc
 tcp port: 1234
 ```
 
-On ``screen``2:
+On ``screen``2, with the ``csr.csv`` found in ``build/litex_m2sdr_rpi5hat_pcie_x1_white_rabbit``:
 ```
 vivado:~/litex_m2sdr$ scp ./scripts/csr.csv 192.168.1.44:/tmp
 raspberrypi:~/litex_m2sdr/litex_m2sdr/software/kernel $ litex_term crossover --csr-csv /tmp/csr.csv
