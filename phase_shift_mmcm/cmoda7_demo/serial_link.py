@@ -40,12 +40,52 @@ def read_lut_map_csr_csv(filename):
             if l.startswith(f):
                 return int(l.split(',')[2])
 
+def get_trace(filename):
+    r = open(filename, 'r').read()
+    b, r = r.split('TIC ', maxsplit=1)
+    r = r.split('\n', maxsplit=1)[1]
+    r = r.split(';', maxsplit=1)[0]
+    r = r.strip()
+    r = r.split()
+    r = list(map(float, r))
+
+    return np.array(r)
+
+def find_steps(arr, min_stable=2000, thr=8e-12):
+    a = 0
+    b = 1
+    while b < len(arr):
+        m = arr[a]
+        while b-a <= min_stable or (b < len(arr) and abs(arr[b] - m) < thr):
+            b += 1
+            if b-a == min_stable:
+                m = np.mean(arr[a:b])
+        if b - a > 10:
+            yield np.mean(arr[a:b-10]), b - 10 - a
+        a = b + 9
+        b += 10
+
+def steps_to_lut(steps, n=112, inv_dir=False):
+    p = np.array([x[0] for x in steps])
+    d = p[1:] - p[:-1]
+    if inv_dir:
+        d = p[:-1] - p[1:]
+    lut = np.array([np.mean(d[s::n]) for s in range(n)])
+    if inv_dir:
+        lut = lut[::-1]
+    lut *= n / np.sum(lut)
+    return lut
+
+def lut_from_trace(filename, stop=-1, inv=False):
+    return steps_to_lut(find_steps(get_trace(filename)[:stop]), inv_dir=inv)
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('-D', '--device', metavar='TTY', default=device)
     parser.add_argument('--csr', metavar='CSR.csv')
     parser.add_argument('--addr', metavar='LUT_ADDR', default=0xf00000000)
     parser.add_argument('-l', '--load', metavar='CALIB_FILE')
+    parser.add_argument('-L', '--load-tim', metavar='TIM_FILE')
     parser.add_argument('-d', '--dump', metavar='CALIB_FILE')
     
     args = parser.parse_args()
@@ -62,6 +102,10 @@ def main():
 
     if args.load:
         write_lut(s, map(float, open(args.load).read().split()), addr)
+    
+    if args.load_tim:
+        l = lut_from_trace(args.load_tim)
+        write_lut(s, map(float, l), addr)
 
 if __name__ == '__main__':
     main()
