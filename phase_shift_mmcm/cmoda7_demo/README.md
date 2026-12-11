@@ -135,6 +135,11 @@ To load a calibration :
 ./serial_link.py -D /dev/ttyUSB1 -l normalized_step_sizes.txt
 ```
 
+To make a calibration from a .TIM file  :
+```
+./serial_link.py -D /dev/ttyUSB1 -load-tim normalized_step_sizes.txt
+```
+
 To dump a calibration :
 ```
 ./serial_link.py -D /dev/ttyUSB1 -d new_normalized_step_sizes.txt
